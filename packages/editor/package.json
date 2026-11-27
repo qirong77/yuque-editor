@@ -1,0 +1,48 @@
+{
+  "name": "@yuque-local/editor",
+  "version": "0.2.0",
+  "description": "Yuque Lake editor as a React component: offline runtime, storage-agnostic, no host assumptions.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist",
+    "scripts"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./ui": {
+      "types": "./dist/ui/index.d.ts",
+      "import": "./dist/ui/index.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./prepare-lake": "./scripts/prepare-lake.mjs"
+  },
+  "bin": {
+    "yuque-prepare-lake": "./scripts/prepare-lake.mjs"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0"
+  },
+  "dependencies": {
+    "katex": "0.16.22",
+    "lucide-react": "0.468.0"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "@vitejs/plugin-react": "4.4.1",
+    "typescript": "5.8.3",
+    "vite": "6.4.1"
+  }
+}

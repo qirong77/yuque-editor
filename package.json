@@ -1,8 +1,9 @@
 {
   "name": "open-yuque-editor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "在浏览器里离线使用语雀 Lake 编辑器的本地知识库，文档只存在本机。",
+  "type": "module",
+  "description": "在浏览器里离线使用语雀 Lake 编辑器的本地知识库，编辑器与存储分层，可独立复用。",
   "license": "MIT",
   "author": "qirong77 (https://github.com/qirong77)",
   "repository": {
@@ -12,7 +13,7 @@
   "bugs": {
     "url": "https://github.com/qirong77/yuque-editor/issues"
   },
-  "homepage": "https://github.com/qirong77/yuque-editor#readme",
+  "homepage": "https://qirong77.github.io/yuque-editor/",
   "keywords": [
     "yuque",
     "lake",
@@ -26,25 +27,17 @@
   "engines": {
     "node": ">=22"
   },
-  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "prepare:lake": "node scripts/prepare-lake.mjs",
     "postinstall": "npm run prepare:lake",
-    "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --host 127.0.0.1"
-  },
-  "dependencies": {
-    "katex": "0.16.22",
-    "lucide-react": "0.468.0",
-    "react": "18.3.1",
-    "react-dom": "18.3.1"
-  },
-  "devDependencies": {
-    "@types/react": "18.3.18",
-    "@types/react-dom": "18.3.5",
-    "@vitejs/plugin-react": "4.4.1",
-    "typescript": "5.8.3",
-    "vite": "6.4.1"
+    "prepare:lake": "node packages/editor/scripts/prepare-lake.mjs --out packages/app/public/lake",
+    "dev": "npm run dev -w @yuque-local/app",
+    "build": "npm run build -w @yuque-local/editor && npm run build -w @yuque-local/app",
+    "build:editor": "npm run build -w @yuque-local/editor",
+    "build:app": "npm run build -w @yuque-local/app",
+    "typecheck": "npm run typecheck -w @yuque-local/editor && npm run typecheck -w @yuque-local/app",
+    "preview": "npm run preview -w @yuque-local/app"
   }
 }

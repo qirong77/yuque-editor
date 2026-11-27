@@ -1,4 +1,6 @@
 node_modules/
 dist/
-public/lake/
+packages/*/dist/
+packages/app/public/lake/
 .DS_Store
+*.log
