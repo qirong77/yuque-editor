@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { TextInput } from '@yuque-local/editor/ui';
+import { TextInput } from '@qirong77/yuque-editor/ui';
 import { ArrowLeft, ChevronRight, Link2, Link2Off, Waypoints, X } from 'lucide-react';
-import { YuqueIcon } from '@yuque-local/editor/ui';
-import { Dialog } from '@yuque-local/editor/ui';
+import { YuqueIcon } from '@qirong77/yuque-editor/ui';
+import { Dialog } from '@qirong77/yuque-editor/ui';
 import BookIcon from '../library/BookIcon';
 import type { useLibrary } from '../library/model';
 import './network.css';

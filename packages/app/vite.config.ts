@@ -14,7 +14,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: [
-      { find: '@yuque-local/editor/ui', replacement: `${editorSrc}/ui/index.ts` },
+      { find: '@qirong77/yuque-editor/ui', replacement: `${editorSrc}/ui/index.ts` },
       { find: /^@yuque-local\/editor$/, replacement: `${editorSrc}/index.ts` },
     ],
   },

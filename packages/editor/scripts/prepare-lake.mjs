@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -95,6 +96,10 @@ function enableCodeGrip(resizer) {
 
 async function prepare() {
   await Promise.all([mkdir(join(out, 'assets'), { recursive: true }), mkdir(cache, { recursive: true })]);
+  // The adapter resolves its icon sprite as `assetUrl('yuque-icons.svg')`, so the
+  // sprite belongs at the asset base root, next to the generated `lake/` folder.
+  // Copied before the manifest check below so a warm cache keeps it in place.
+  await writeFile(join(dirname(out), 'yuque-icons.svg'), await readFile(join(root, 'assets/yuque-icons.svg')));
   const marker = join(out, 'manifest.json');
   const version = hash(await readFile(fileURLToPath(import.meta.url)));
   if (await exists(marker)) {

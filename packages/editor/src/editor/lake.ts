@@ -71,7 +71,11 @@ export function loadLake(): Promise<LakeRuntime> {
   window.React = React;
   window.ReactDOM = ReactDOM;
   window.KITCHEN_URL = assetUrl('lake/icons.js');
-  pending = new Promise<LakeRuntime>((resolve, reject) => {
+  // Lake ships its own antd + document stylesheets. A host page may already link
+  // them (the bundled app does); anything else gets them injected here, so a new
+  // consumer never has to know that two more files are part of the runtime.
+  const styles = Promise.all([styleSheet('lake/ant.css'), styleSheet('lake/doc.css')]);
+  const runtime = new Promise<LakeRuntime>((resolve, reject) => {
     const script = document.createElement('script');
     script.src = assetUrl('lake/doc.js');
     const fail = () => { pending = undefined; script.remove(); reject(new Error('编辑器资源加载失败，请检查本地 Lake 资源。')); };
@@ -79,7 +83,28 @@ export function loadLake(): Promise<LakeRuntime> {
     script.onload = () => window.Doc ? resolve(window.Doc) : fail();
     document.head.appendChild(script);
   });
+  pending = Promise.all([runtime, styles]).then(([lake]) => lake);
   return pending;
+}
+
+// Resolves on load, on error and on a deadline: a missing stylesheet must never
+// keep the editor from mounting, it only makes it look wrong.
+function styleSheet(name: string) {
+  return new Promise<void>(resolve => {
+    const href = assetUrl(name);
+    const absolute = new URL(href, location.href).href;
+    const linked = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
+      .some(link => link.href === absolute);
+    if (linked) return resolve();
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = href;
+    link.dataset.lakeRuntime = 'true';
+    link.onload = () => resolve();
+    link.onerror = () => resolve();
+    document.head.appendChild(link);
+    setTimeout(resolve, 8000);
+  });
 }
 
 async function localFile(file: Blob | string) {

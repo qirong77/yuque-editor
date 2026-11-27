@@ -1,4 +1,4 @@
-import { YuqueIcon, type YuqueIconName } from '@yuque-local/editor/ui';
+import { YuqueIcon, type YuqueIconName } from '@qirong77/yuque-editor/ui';
 
 export const bookIcons = [
   { id: 'book', label: '书籍' },

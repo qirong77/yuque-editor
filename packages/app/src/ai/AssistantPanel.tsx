@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { TextInput, TextArea } from '@yuque-local/editor/ui';
+import { TextInput, TextArea } from '@qirong77/yuque-editor/ui';
 import { ArrowUp, MessageCircle, PenLine, RotateCcw, Sparkles, Square } from 'lucide-react';
-import { YuqueIcon } from '@yuque-local/editor/ui';
-import { Select } from '@yuque-local/editor/ui';
+import { YuqueIcon } from '@qirong77/yuque-editor/ui';
+import { Select } from '@qirong77/yuque-editor/ui';
 import InlineWriter from './InlineWriter';
 import type { ContextScope, InlineOrigin, WriteTarget, WritingContext } from './types';
 import { completionUrl, requestReply, type ApiConfig, type ChatMessage } from './client';

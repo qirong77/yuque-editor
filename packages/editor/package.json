@@ -1,12 +1,39 @@
 {
-  "name": "@yuque-local/editor",
-  "version": "0.2.0",
-  "description": "Yuque Lake editor as a React component: offline runtime, storage-agnostic, no host assumptions.",
+  "name": "@qirong77/yuque-editor",
+  "version": "0.1.0",
+  "description": "Yuque's Lake editor as a React component: local runtime, no storage assumptions, any backend.",
+  "keywords": [
+    "yuque",
+    "lake",
+    "editor",
+    "rich-text-editor",
+    "wysiwyg",
+    "react",
+    "offline-first",
+    "markdown",
+    "knowledge-base"
+  ],
   "license": "MIT",
+  "author": "qirong77 (https://github.com/qirong77)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qirong77/yuque-editor.git",
+    "directory": "packages/editor"
+  },
+  "bugs": {
+    "url": "https://github.com/qirong77/yuque-editor/issues"
+  },
+  "homepage": "https://github.com/qirong77/yuque-editor/tree/main/packages/editor#readme",
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "files": [
     "dist",
-    "scripts"
+    "assets",
+    "scripts",
+    "README.md",
+    "LICENSE"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -21,14 +48,22 @@
       "import": "./dist/ui/index.js"
     },
     "./style.css": "./dist/style.css",
-    "./prepare-lake": "./scripts/prepare-lake.mjs"
+    "./prepare-lake": "./scripts/prepare-lake.mjs",
+    "./package.json": "./package.json"
   },
   "bin": {
     "yuque-prepare-lake": "./scripts/prepare-lake.mjs"
   },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
     "react": "^18.3.0",

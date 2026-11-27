@@ -1,6 +1,6 @@
 # 参与开发
 
-这是一个纯前端的本地应用，拆成两个 npm workspace 包：`@yuque-local/editor` 负责 Lake 编辑器，`@yuque-local/app` 负责知识库与存储。没有服务端。
+这是一个纯前端的本地应用，拆成两个 npm workspace 包：`@qirong77/yuque-editor` 负责 Lake 编辑器，`@yuque-local/app` 负责知识库与存储。没有服务端。
 
 ## 本地运行
 

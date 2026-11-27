@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { TextInput } from '@yuque-local/editor/ui';
+import { TextInput } from '@qirong77/yuque-editor/ui';
 import { X } from 'lucide-react';
-import { YuqueIcon } from '@yuque-local/editor/ui';
-import { Dialog } from '@yuque-local/editor/ui';
+import { YuqueIcon } from '@qirong77/yuque-editor/ui';
+import { Dialog } from '@qirong77/yuque-editor/ui';
 import type { TreeEntry } from './model';
 
 type Props = {

@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, ChevronRight, CircleCheck, Eye, FileCode2, FileUp, HardDrive, ListTree, PanelLeftOpen, PanelRight, Sparkles } from 'lucide-react';
-import { YuqueIcon } from '@yuque-local/editor/ui';
+import { YuqueIcon } from '@qirong77/yuque-editor/ui';
 import { useLibrary, type Book, type Entry, type TreeEntry } from './library/model';
 import { createIndexedDBAdapter } from './library/storage';
 import Sidebar from './library/Sidebar';
 import BookIcon from './library/BookIcon';
-import DocumentEditor, { ManualCopy, lakeOptions, loadLake, type EditorHandle, type LakeFormat } from '@yuque-local/editor';
+import DocumentEditor, { ManualCopy, lakeOptions, loadLake, type EditorHandle, type LakeFormat } from '@qirong77/yuque-editor';
 import DocumentPanel from './panels/DocumentPanel';
 import KnowledgeNetwork from './panels/KnowledgeNetwork';
 import AssistantPanel from './ai/AssistantPanel';
 import { saveTurns } from './ai/storage';
 import type { ContextScope, InlineOrigin, WriteTarget, WritingContext } from './ai/types';
 import { seed } from './seed';
-import { Tooltip } from '@yuque-local/editor/ui';
+import { Tooltip } from '@qirong77/yuque-editor/ui';
 import { asset } from './assets';
 import './app.css';
 
