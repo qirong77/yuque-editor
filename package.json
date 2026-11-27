@@ -2,6 +2,30 @@
   "name": "open-yuque-editor",
   "version": "0.1.0",
   "private": true,
+  "description": "在浏览器里离线使用语雀 Lake 编辑器的本地知识库，文档只存在本机。",
+  "license": "MIT",
+  "author": "qirong77 (https://github.com/qirong77)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qirong77/yuque-editor.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qirong77/yuque-editor/issues"
+  },
+  "homepage": "https://github.com/qirong77/yuque-editor#readme",
+  "keywords": [
+    "yuque",
+    "lake",
+    "editor",
+    "knowledge-base",
+    "offline",
+    "indexeddb",
+    "react",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "scripts": {
     "prepare:lake": "node scripts/prepare-lake.mjs",
