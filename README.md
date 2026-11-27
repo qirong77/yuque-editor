@@ -202,6 +202,31 @@ setAssetBase('/lake/');
 
 完整 API 见 [packages/editor/README.md](packages/editor/README.md)。
 
+## npm 包
+
+编辑器单独发布在 npm：[`@qirong7777/yuque-editor`](https://www.npmjs.com/package/@qirong7777/yuque-editor)。
+
+| 入口 | 内容 |
+| --- | --- |
+| `@qirong7777/yuque-editor` | `DocumentEditor`、`EditorHandle`、`loadLake`、`setAssetBase`、`assetUrl` 与相关类型 |
+| `@qirong7777/yuque-editor/ui` | `TextField`、`Dialog`、`Select`、`Tooltip`、`YuqueIcon`、`Choices` |
+| `@qirong7777/yuque-editor/style.css` | 编辑器样式，需要宿主引入 |
+| `yuque-prepare-lake` | 命令行，取回 Lake 运行时 |
+
+- peer 依赖只有 `react` 和 `react-dom`（18.3）；`katex`、`lucide-react` 随包提供。
+- tarball 里只有 `dist/`、`assets/yuque-icons.svg`、`scripts/prepare-lake.mjs`、README 和 LICENSE，约 33 kB。
+- Lake 运行时不在包里。它由 `yuque-prepare-lake` 在宿主的构建阶段取回，所以不需要把十几 MB 的第三方产物放进版本库。
+- 运行时文件默认按页面自身的 base 解析，部署在子路径下也能找到；需要指向别处时提前调用 `setAssetBase()`。
+
+发布：
+
+```sh
+npm run build:editor
+npm publish -w @qirong7777/yuque-editor --access public
+```
+
+推一个 `v*` 标签会触发 `.github/workflows/publish.yml`，在 CI 里构建并带 provenance 发布；版本号已经存在于 npm 时这一步会跳过，因此给手工发布过的版本补 tag 不会变红。
+
 ## 存储接口
 
 `WorkspaceAdapter` 定义在 `packages/app/src/library/storage/adapter.ts`：
@@ -257,12 +282,6 @@ const store = useLibrary(seed, adapter, clearDocumentChat);
 `.github/workflows/deploy.yml` 在推送 `main` 时执行：`npm ci`（顺带准备 Lake）→ 构建两个包 → 上传 `packages/app/dist` → 由 Pages 发布。
 
 子路径由 `VITE_BASE` 控制，工作流里是 `/yuque-editor/`，本地构建默认 `/`。`index.html`、Lake 运行时、图标和封面图都跟着这个前缀走。
-
-编辑器包推 `v*` 标签会触发 `.github/workflows/publish.yml`，在 CI 里构建并带 provenance 发布：
-
-```sh
-npm publish -w @qirong7777/yuque-editor --access public
-```
 
 ## 数据与隐私
 

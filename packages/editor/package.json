@@ -1,6 +1,6 @@
 {
   "name": "@qirong7777/yuque-editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Yuque's Lake editor as a React component: local runtime, no storage assumptions, any backend.",
   "keywords": [
     "yuque",
