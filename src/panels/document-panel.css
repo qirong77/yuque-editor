@@ -1,0 +1,58 @@
+.document-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #262626;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.document-panel *, .document-panel *::after { box-sizing: border-box; }
+.document-panel button, .document-panel input { font: inherit; }
+.document-panel button { border: 0; padding: 0; color: inherit; background: transparent; cursor: pointer; }
+.document-panel button:disabled { opacity: .45; cursor: default; }
+.document-panel svg { flex-shrink: 0; }
+.dp-tabs { display: flex; flex: 0 0 41px; border-bottom: 1px solid #f1f2f1; }
+.dp-tabs button { flex: 1; position: relative; color: #8a8f8d; }
+.dp-tabs button[aria-selected="true"] { color: #262626; font-weight: 500; }
+.dp-tabs button[aria-selected="true"]::after { content: ''; position: absolute; bottom: -1px; left: 50%; width: 24px; height: 2px; transform: translateX(-50%); background: #111; border-radius: 3px; }
+.dp-scroll { min-height: 0; flex: 1; padding: 24px 18px 20px 20px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.document-panel .dp-graph { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; margin: 0 0 20px 10px; line-height: 22px; }
+.dp-graph span { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid #d7dad9; border-radius: 12px; }
+.dp-graph:hover span { background: #f7f8f7; border-color: #bec4c0; }
+.document-panel .dp-info { display: flex; align-items: center; gap: 6px; width: 100%; height: 70px; padding: 0 16px 0 18px; margin-bottom: 8px; background: #f8f9f8; border-radius: 8px; text-align: left; }
+.dp-info > span, .dp-version > button > span { flex: 1; min-width: 0; }
+.dp-info strong, .dp-version strong { display: block; font-size: 14px; font-weight: 500; }
+.dp-info small, .dp-version small { display: block; margin-top: 1px; color: #858b88; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+.dp-actions { display: flex; flex-direction: column; background: #f8f9f8; border-radius: 8px; padding: 8px; }
+.dp-actions button { display: flex; align-items: center; width: 100%; height: 36px; gap: 9px; padding: 0 8px; border-radius: 5px; text-align: left; }
+.dp-actions button[data-page="settings"] { position: relative; margin-bottom: 9px; }
+.dp-actions button[data-page="settings"]::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -5px; height: 1px; background: #eceeed; }
+.dp-actions button[data-page="delete"] { color: #ed3447; }
+.dp-actions button:hover, .document-panel .dp-info:hover, .dp-version > button:hover, .document-panel .dp-back:hover { background: #eff0ef; }
+.dp-subhead { display: flex; align-items: center; gap: 6px; margin: -6px 0 22px -5px; }
+.dp-subhead h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.document-panel .dp-back { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 5px; }
+.dp-details { margin: 0; }
+.dp-details dt, .dp-muted, .dp-empty { font-size: 13px; color: #747c77; }
+.dp-details dd { margin: 4px 0 18px; overflow-wrap: anywhere; }
+.dp-empty { padding: 24px 20px; margin: 0; }
+.dp-form { display: grid; gap: 16px; }
+.dp-field { display: grid; gap: 7px; font-weight: 500; }
+.dp-field input { height: 36px; padding-block: 0; font-weight: 400; }
+.document-panel .dp-primary, .document-panel .dp-secondary, .document-panel .dp-danger { min-height: 34px; padding: 5px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+.document-panel .dp-primary { color: #fff; background: #188454; }
+.document-panel .dp-secondary { border: 1px solid #d9ddda; background: #fff; }
+.document-panel .dp-danger { color: #fff; background: #cf3545; }
+.dp-confirm { display: flex; justify-content: flex-end; gap: 8px; }
+.dp-question, .dp-muted { margin: 0; overflow-wrap: anywhere; }
+.dp-version { overflow: hidden; border: 1px solid #e6e8e6; border-radius: 8px; }
+.dp-version > button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px; text-align: left; }
+.dp-version strong { overflow-wrap: anywhere; }
+.dp-version > button[aria-expanded="true"] > svg:last-child { transform: rotate(90deg); }
+.dp-version-body { padding: 0 10px 12px; }
+.dp-preview { margin: 0 0 10px; padding: 9px; max-height: 220px; overflow: auto; background: #f6f7f6; border-radius: 5px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 13px; }

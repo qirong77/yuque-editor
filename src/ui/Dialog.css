@@ -1,0 +1,2 @@
+.ui-dialog-overlay { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; background: #161c193e; overscroll-behavior: contain; }
+.ui-dialog-overlay > [role="dialog"] { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }

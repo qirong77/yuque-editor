@@ -1,0 +1,14 @@
+/* Lake reserves the handle gutters before focus, but hides the controls inline. */
+@media screen and (hover: hover) and (pointer: fine) {
+  .lake-body .ne-engine[contenteditable="true"] ne-table-wrap:not(.ne-table-focus) {
+    .ne-ui-table-column-controller-inner { display: flex !important; }
+    .ne-ui-table-row-controller-inner,
+    .ne-ui-table-control-point-wrapper { display: block !important; }
+
+    /* This mask targets the space above a focused table. */
+    .ne-ui-table-column-controller-text-mask { display: none; }
+  }
+}
+
+/* Lake uses a DOM selection for whole cells, which would put the text AI button over Delete. */
+.document-area:has(.ne-table-focus table[ne-fake-table-selection]) + .selection-ai-entry { display: none; }

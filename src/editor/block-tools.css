@@ -1,0 +1,21 @@
+.block-tools { position: fixed; z-index: 3; }
+.block-tools[hidden], .block-drop-line[hidden] { display: none; }
+.block-grip { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: white; color: #585c5b; cursor: grab; touch-action: none; user-select: none; }
+.block-grip:hover, .block-grip[aria-expanded=true] { background: #eff0f0; color: #262626; }
+.block-grip.is-dragging { cursor: grabbing; }
+.block-menu.doc-menu { top: calc(100% + 4px); right: auto; left: 0; width: 166px; overflow-y: auto; overscroll-behavior: contain; }
+.block-menu[data-above=true] { top: auto; bottom: calc(100% + 4px); }
+.block-menu button { height: 34px; }
+.block-menu button:focus-visible { background: #f4f5f5; outline-offset: -2px; }
+.block-drop-line { position: fixed; z-index: 3; pointer-events: none; height: 2px; background: #3478ff; }
+.block-drop-line::before { content: ''; position: absolute; top: -3px; border: 4px solid transparent; border-left-color: #3478ff; }
+
+/* Keep Lake's 56 × 8 grip visible for the active card and give its edge a larger hit area. */
+.lake-body .ne-engine ne-card[data-card-name=codeblock] .ne-card-resizer { visibility: hidden; }
+.lake-body .ne-engine ne-card[data-card-name=codeblock]:is(:hover, .ne-focused, :focus-within) .ne-card-resizer { display: block !important; visibility: visible; }
+.lake-body .ne-engine ne-card[data-card-name=codeblock] .ne-card-resizer-trigger { touch-action: none; }
+.lake-body .ne-engine ne-card[data-card-name=codeblock] .ne-card-resizer-trigger::before { content: ''; position: absolute; inset: -4px; }
+.lake-body .ne-engine ne-card[data-card-name=codeblock] .ne-card-resizer-trigger:is(:hover, :focus-visible) { background: var(--lakex-editor-card-border-selected); }
+@media (max-width: 699px) {
+  .block-grip { width: 20px; }
+}

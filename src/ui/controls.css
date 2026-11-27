@@ -1,0 +1,41 @@
+.ui-select { display: grid; gap: 6px; width: 100%; min-width: 0; }
+.ui-select > label, .ui-choices-label { font-weight: 500; }
+.ui-select .ui-select-trigger { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; min-height: 34px; padding: 5px 9px; border: 1px solid #d9ddda; border-radius: 6px; background: #fff; color: #303633; cursor: pointer; font: inherit; font-weight: 400; text-align: left; }
+.ui-select-value { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.ui-select-trigger .ui-select-value span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ui-select-trigger svg { flex: none; color: #737b77; }
+.ui-select .ui-select-trigger:hover, .ui-select .ui-select-trigger[aria-expanded=true] { background: #fafbfa; border-color: #a3b7aa; }
+.ui-select .ui-select-trigger:focus-visible, .ui-choices .ui-choice:focus-visible, button.ui-checkbox:focus-visible { outline: 2px solid #41986e; outline-offset: 2px; }
+.ui-select .ui-select-trigger:disabled { opacity: .5; cursor: default; }
+.ui-select-trigger[aria-expanded=true] > svg { transform: rotate(180deg); }
+.ui-select-compact { display: flex; align-items: center; gap: 3px; width: auto; font-size: 12px; }
+.ui-select-compact > label { color: #717873; font-size: 11px; font-weight: 400; }
+.ui-select-compact .ui-select-trigger { width: auto; min-height: 26px; gap: 4px; padding: 3px 5px; border-color: transparent; }
+.ui-select-compact .ui-select-trigger:hover, .ui-select-compact .ui-select-trigger[aria-expanded=true] { border-color: transparent; background: #f1f3f2; }
+.ui-select-list { position: fixed; z-index: 80; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 4px; border: 1px solid #e2e6e3; border-radius: 8px; background: #fff; box-shadow: 0 4px 18px #192c201c; color: #303633; font-family: inherit; font-size: 13px; line-height: 1.5; }
+.ui-select-list [role=option] { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 5px 8px; box-sizing: border-box; border-radius: 4px; cursor: pointer; user-select: none; }
+.ui-select-list [role=option] span { min-width: 0; overflow-wrap: anywhere; }
+.ui-select-list [role=option][data-active] { background: #f0f3f1; }
+.ui-select-list [role=option][aria-selected=true] { color: #24784d; font-weight: 550; }
+.ui-select-list [role=option] svg { flex: none; }
+.ui-select-list [role=option][aria-disabled=true] { color: #a2a7a4; cursor: default; }
+.ui-choices { display: grid; gap: 7px; min-width: 0; }
+.ui-choices-options { display: flex; }
+.ui-choices .ui-choice { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 5px 2px; border: 0; border-radius: 5px; background: transparent; color: inherit; font: inherit; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.ui-choices-segments .ui-choices-options { padding: 3px; gap: 3px; border-radius: 7px; background: #f3f4f3; }
+.ui-choices-segments .ui-choice { flex: 1; }
+.ui-choices-segments .ui-choice:hover { background: #eaedeb; }
+.ui-choices-segments .ui-choice[aria-checked=true] { background: #fff; box-shadow: 0 1px 4px #1f392121; }
+.ui-choices-icons .ui-choices-options { flex-wrap: wrap; gap: 6px; }
+.ui-choices-icons .ui-choice { width: 35px; height: 35px; color: #5c615e; border: 1px solid #e2e6e4; border-radius: 7px; }
+.ui-choices-icons .ui-choice:hover { background: #f5f7f5; }
+.ui-choices-icons .ui-choice[aria-checked=true] { background: #edf5f0; color: #28744d; border-color: #86b099; }
+button.ui-checkbox { display: inline-flex; align-items: center; justify-self: start; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ui-checkbox-box { box-sizing: border-box; display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid #b4beb8; border-radius: 4px; background: #fff; }
+.ui-checkbox:hover .ui-checkbox-box { border-color: #468d66; }
+.ui-checkbox[aria-checked=true] .ui-checkbox-box { border-color: #188454; background: #188454; color: #fff; }
+.ui-tooltip { position: fixed; z-index: 100; box-sizing: border-box; max-width: min(300px, calc(100vw - 12px)); padding: 5px 9px; background: #404542; color: #fff; border-radius: 5px; box-shadow: 0 2px 7px #202a241a; font-size: 12px; font-weight: 400; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
+.ui-text-field { box-sizing: border-box; appearance: none; min-width: 0; width: 100%; padding: 8px 9px; border: 1px solid #d9ddda; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+.ui-text-field:focus-visible { outline: 2px solid #41986e; outline-offset: 1px; }
+.ui-text-plain { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.ui-text-plain:focus-visible { outline: none; }

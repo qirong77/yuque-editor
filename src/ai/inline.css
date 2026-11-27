@@ -1,0 +1,65 @@
+.inline-writer {
+  position: fixed;
+  z-index: 45;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  pointer-events: none;
+  color: #262a28;
+  font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  container-type: inline-size;
+}
+.inline-writer[data-upwards="true"] { flex-direction: column-reverse; transform: translateY(-100%); }
+.inline-writer *, .inline-writer *::before, .inline-writer *::after { box-sizing: border-box; }
+.inline-writer button, .inline-writer input { font: inherit; color: inherit; }
+.inline-writer button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.inline-writer button:disabled { opacity: .45; cursor: default; }
+.inline-writer button:focus-visible, .iw-language input:focus-visible { outline: 2px solid #278960; outline-offset: -2px; }
+.inline-writer svg { flex: none; }
+.iw-query, .iw-list, .iw-config, .iw-result { background: #fff; border: 1px solid #e6e9e7; border-radius: 8px; box-shadow: 0 5px 17px #20392912; pointer-events: auto; }
+.iw-query { display: flex; align-items: center; gap: 10px; min-height: 42px; height: 49px; flex: none; padding: 0 10px 0 14px; }
+.iw-spark { color: #26b875; fill: #b8f0d1; }
+.iw-query input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; }
+.iw-query input::placeholder { color: #929895; }
+.iw-query button { width: 27px; height: 27px; border-radius: 5px; }
+.iw-query button:hover, .iw-result-actions button:hover { background: #f0f3f1; }
+.iw-query .iw-send { color: #188454; background: #edf8f1; }
+.iw-scroll { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-bottom: 12px; }
+.inline-writer[data-upwards="true"] .iw-scroll { padding: 5px 0 0; }
+.iw-menus { display: flex; align-items: flex-start; gap: 10px; }
+.iw-list { min-width: 0; padding: 12px 8px; }
+.iw-primary { width: 210px; }
+.iw-secondary { margin-top: 7px; width: 217px; }
+.iw-list > button { display: flex; justify-content: flex-start; width: 100%; min-height: 30px; padding: 4px 8px; border-radius: 5px; text-align: left; }
+.iw-list > button + button { margin-top: 4px; }
+.iw-primary > button { justify-content: space-between; }
+.iw-list > button:hover, .iw-list > button[aria-expanded="true"] { background: #ecedec; }
+.iw-language { display: grid; gap: 8px; border-top: 1px solid #eceeec; padding: 9px 4px 0; margin-top: 5px; }
+.iw-language label { display: grid; gap: 4px; color: #5c625e; font-size: 12px; }
+.iw-language input { padding: 5px 8px; }
+.iw-language button, .iw-config button, .iw-result-actions button { min-height: 29px; padding: 4px 9px; border: 1px solid #dee4df; border-radius: 5px; font-size: 13px; }
+.iw-config { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; width: min(100%, 437px); margin-bottom: 7px; padding: 8px 12px; }
+.iw-config button, .iw-result-actions .iw-accent { color: #157248; background: #eff9f3; border-color: #c5e3d1; }
+.iw-result { width: min(100%, 760px); padding: 13px 15px; }
+.iw-result-head, .iw-result-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.iw-result-head { justify-content: space-between; }
+.iw-result-head strong { overflow-wrap: anywhere; font-weight: 550; font-size: 13px; }
+.iw-result-head .iw-link { color: #59675e; font-size: 12px; }
+.iw-answer { margin-top: 9px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: min(34dvh, 300px); overflow: auto; overscroll-behavior: contain; line-height: 1.7; }
+.iw-error, .iw-status { display: block; font-size: 12px; margin: 8px 0 0; color: #717b74; }
+.iw-error { color: #b4383f; overflow-wrap: anywhere; }
+.iw-result-actions { margin-top: 12px; }
+@container (max-width: 439px) {
+  .iw-menus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
+  .iw-list { width: auto; padding: 7px 4px; }
+  .iw-list > button { font-size: 13px; padding: 4px 5px; }
+  .iw-secondary { margin-top: 0; }
+  .iw-query { height: 42px; gap: 5px; }
+}
+@container (max-width: 219px) {
+  .iw-menus { grid-template-columns: 1fr; }
+}
