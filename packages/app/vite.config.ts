@@ -15,7 +15,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: '@qirong7777/yuque-editor/ui', replacement: `${editorSrc}/ui/index.ts` },
-      { find: /^@yuque-local\/editor$/, replacement: `${editorSrc}/index.ts` },
+      { find: /^@qirong7777\/yuque-editor$/, replacement: `${editorSrc}/index.ts` },
     ],
   },
   server: {

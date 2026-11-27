@@ -54,7 +54,16 @@ declare global {
 // build time (it is `/yuque-editor/` on GitHub Pages); hosts that move the
 // assets elsewhere can call `setAssetBase` before mounting the editor.
 const env = (import.meta as ImportMeta & { env?: { BASE_URL?: string } }).env;
-let assetBase = env?.BASE_URL ?? '/';
+
+// A published ES module runs as plain ESM: `import.meta.env` is a Vite-only
+// construct and is simply absent there. The document's own base is then the
+// best guess, because it already carries the sub-path the page is served from.
+function documentBase(): string {
+  if (typeof document === 'undefined') return '/';
+  try { return new URL('.', document.baseURI).pathname; } catch { return '/'; }
+}
+
+let assetBase = env?.BASE_URL ?? documentBase();
 
 export function setAssetBase(base: string) {
   assetBase = base.endsWith('/') ? base : `${base}/`;
