@@ -24,7 +24,19 @@ jobs:
       - run: npm run build:editor
       - name: Inspect the tarball before publishing
         run: npm pack --workspace @qirong7777/yuque-editor --pack-destination /tmp
+      # Tagging a version that is already on npm (for example when creating a
+      # release for a hand-published version) must not turn into a red build.
+      - name: Check whether this version is already published
+        id: published
+        run: |
+          VERSION=$(node -p "require('./packages/editor/package.json').version")
+          if npm view "@qirong7777/yuque-editor@$VERSION" version >/dev/null 2>&1; then
+            echo "already=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Publish to npm
+        if: steps.published.outputs.already == 'false'
         run: npm publish --workspace @qirong7777/yuque-editor --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

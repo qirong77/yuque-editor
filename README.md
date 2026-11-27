@@ -8,9 +8,10 @@
 
 <sub>A local-first knowledge base and a reusable React editor built on Yuque's Lake runtime.</sub>
 
-[![React](https://img.shields.io/badge/React-18.3-087ea4?logo=react&logoColor=white)](https://react.dev) [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org) [![Lake](https://img.shields.io/badge/Lake-1.71.0-00b96b)](https://www.yuque.com) [![Offline](https://img.shields.io/badge/offline-ready-2ea043)](#离线是怎么做到的) [![License](https://img.shields.io/badge/license-MIT-6e7681)](LICENSE)
 
-[在线试用](https://qirong77.github.io/yuque-editor/) · [源码结构](#两个包) · [接入编辑器](#在自己的项目里用编辑器) · [存储接口](#存储接口)
+[![npm](https://img.shields.io/npm/v/@qirong7777/yuque-editor.svg)](https://www.npmjs.com/package/@qirong7777/yuque-editor) [![React](https://img.shields.io/badge/React-18.3-087ea4?logo=react&logoColor=white)](https://react.dev) [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org) [![Lake](https://img.shields.io/badge/Lake-1.71.0-00b96b)](https://www.yuque.com) [![Offline](https://img.shields.io/badge/offline-ready-2ea043)](#离线是怎么做到的) [![License](https://img.shields.io/badge/license-MIT-6e7681)](LICENSE)
+
+[在线试用](https://qirong77.github.io/yuque-editor/) · [npm](https://www.npmjs.com/package/@qirong7777/yuque-editor) · [源码结构](#两个包) · [接入编辑器](#在自己的项目里用编辑器) · [存储接口](#存储接口)
 
 </div>
 
