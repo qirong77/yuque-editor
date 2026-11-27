@@ -1,15 +1,15 @@
-# @qirong77/yuque-editor
+# @qirong7777/yuque-editor
 
 把语雀的 Lake 编辑器封装成一个 React 组件：运行时从本地加载，不假设任何存储，也不假设任何后端。
 
-`@qirong77/yuque-editor` 只负责「编辑一篇文档」——工具栏、大纲、块拖动、表格控制、公式、代码块、图片上传回调都在里面。它不知道知识库、目录或 IndexedDB，内容通过 props 进出。数据放哪里由你决定：IndexedDB、REST API、GraphQL、本地文件都可以。
+`@qirong7777/yuque-editor` 只负责「编辑一篇文档」——工具栏、大纲、块拖动、表格控制、公式、代码块、图片上传回调都在里面。它不知道知识库、目录或 IndexedDB，内容通过 props 进出。数据放哪里由你决定：IndexedDB、REST API、GraphQL、本地文件都可以。
 
 > 这是 [yuque-editor](https://github.com/qirong77/yuque-editor) 仓库里的编辑器包。仓库里还有一个完整的本地知识库应用，用它搭出来。
 
 ## 安装
 
 ```bash
-npm install @qirong77/yuque-editor react react-dom
+npm install @qirong7777/yuque-editor react react-dom
 ```
 
 `react` / `react-dom` 是 peer 依赖，需要 18.3 或以上。
@@ -42,8 +42,8 @@ npx yuque-prepare-lake --out public/lake
 
 ```tsx
 import { useRef, useState } from 'react';
-import DocumentEditor, { setAssetBase, type EditorHandle, type EditorDocument } from '@qirong77/yuque-editor';
-import '@qirong77/yuque-editor/style.css';
+import DocumentEditor, { setAssetBase, type EditorHandle, type EditorDocument } from '@qirong7777/yuque-editor';
+import '@qirong7777/yuque-editor/style.css';
 
 // 资源不在站点根目录时（比如部署在 /app/ 子路径）先指定基址。
 // 用 Vite 时通常不用调，默认会取 import.meta.env.BASE_URL。
@@ -114,10 +114,10 @@ export function Page() {
 
 | 路径 | 内容 |
 | --- | --- |
-| `@qirong77/yuque-editor` | `DocumentEditor`、`ManualCopy`、`loadLake`、`lakeOptions`、`assetUrl`、`setAssetBase` 与全部类型 |
-| `@qirong77/yuque-editor/ui` | 界面原语：`TextInput`、`TextArea`、`Select`、`Dialog`、`Tooltip`、`YuqueIcon` 等 |
-| `@qirong77/yuque-editor/style.css` | 编辑器样式（含表格控制、块工具） |
-| `@qirong77/yuque-editor/prepare-lake` | 资源准备脚本本体 |
+| `@qirong7777/yuque-editor` | `DocumentEditor`、`ManualCopy`、`loadLake`、`lakeOptions`、`assetUrl`、`setAssetBase` 与全部类型 |
+| `@qirong7777/yuque-editor/ui` | 界面原语：`TextInput`、`TextArea`、`Select`、`Dialog`、`Tooltip`、`YuqueIcon` 等 |
+| `@qirong7777/yuque-editor/style.css` | 编辑器样式（含表格控制、块工具） |
+| `@qirong7777/yuque-editor/prepare-lake` | 资源准备脚本本体 |
 
 ## 需要知道的事
 

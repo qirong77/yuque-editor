@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { TextInput } from '@qirong77/yuque-editor/ui';
+import { TextInput } from '@qirong7777/yuque-editor/ui';
 import { createPortal } from 'react-dom';
 import { AlignLeft, ArrowUp, BookOpen, BriefcaseBusiness, ChevronRight, CircleHelp, Feather, Heading, Languages, List, ListChecks, ListOrdered, MessageCircle, PanelRightOpen, Pencil, Quote, RotateCcw, Send, Settings, Sparkles, Square, Text, WrapText, X } from 'lucide-react';
 import type { InlineOrigin } from './types';

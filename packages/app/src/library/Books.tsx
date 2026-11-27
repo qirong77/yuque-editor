@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { TextInput } from '@qirong77/yuque-editor/ui';
-import { Dialog } from '@qirong77/yuque-editor/ui';
-import { ChoiceGroup } from '@qirong77/yuque-editor/ui';
+import { TextInput } from '@qirong7777/yuque-editor/ui';
+import { Dialog } from '@qirong7777/yuque-editor/ui';
+import { ChoiceGroup } from '@qirong7777/yuque-editor/ui';
 import BookIcon, { bookIcons } from './BookIcon';
 import type { useLibrary } from './model';
 

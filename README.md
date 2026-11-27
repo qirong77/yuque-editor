@@ -20,7 +20,7 @@
 
 两个包，一条清晰的边界：
 
-- **`@qirong77/yuque-editor`**：Lake 编辑器的 React 封装。工具栏、大纲、块拖动、表格控制、公式和代码块都在里面。它不知道知识库、目录或 IndexedDB，只接收一篇文档和几个回调。
+- **`@qirong7777/yuque-editor`**：Lake 编辑器的 React 封装。工具栏、大纲、块拖动、表格控制、公式和代码块都在里面。它不知道知识库、目录或 IndexedDB，只接收一篇文档和几个回调。
 - **`@yuque-local/app`**：完整的知识库。多库切换、目录树、搜索、历史版本、导入导出、AI 助手，默认把数据写进本机 IndexedDB。
 
 中间的连接点是 **`WorkspaceAdapter`**：一个只有 `load()` 和 `commit(batch)` 的接口。默认实现用 IndexedDB；换成 HTTP 实现，同一套界面就能把文档存到服务器。
@@ -31,7 +31,7 @@
 
 | 包 | 作用 | 入口 |
 | --- | --- | --- |
-| `@qirong77/yuque-editor` | 编辑器组件、Lake 运行时加载、UI 原语 | `@qirong77/yuque-editor`、`@qirong77/yuque-editor/ui` |
+| `@qirong7777/yuque-editor` | 编辑器组件、Lake 运行时加载、UI 原语 | `@qirong7777/yuque-editor`、`@qirong7777/yuque-editor/ui` |
 | `@yuque-local/app` | 完整应用（目录、多库、AI、导入导出） | 构建为静态站点 |
 
 ```sh
@@ -46,7 +46,7 @@ npm run build:app      # 只产出 packages/app/dist（可部署）
 
 ```sh
 npm run build:editor
-npm publish -w @qirong77/yuque-editor      # 首次发布会自动带上 --access public
+npm publish -w @qirong7777/yuque-editor      # 首次发布会自动带上 --access public
 ```
 
 推一个 `v*` 标签也会触发 `.github/workflows/publish.yml`，在 CI 里构建并带 provenance 发布。
@@ -56,13 +56,13 @@ npm publish -w @qirong77/yuque-editor      # 首次发布会自动带上 --acces
 ## 在自己的项目里用这个编辑器
 
 ```sh
-npm install @qirong77/yuque-editor react react-dom
+npm install @qirong7777/yuque-editor react react-dom
 npx yuque-prepare-lake --out public/lake
 ```
 
 ```tsx
-import DocumentEditor from '@qirong77/yuque-editor';
-import '@qirong77/yuque-editor/style.css';
+import DocumentEditor from '@qirong7777/yuque-editor';
+import '@qirong7777/yuque-editor/style.css';
 ```
 
 `yuque-prepare-lake` 会把 Lake 运行时下载到 `public/lake/`（带 SHA-256 校验），并把图标 sprite 放到 `public/`。运行时需要的 `doc.css`、`ant.css`、`doc.js`、`icons.js` 都由组件自己注入，宿主页面不用手写 `<link>`。完整 API 见 [packages/editor/README.md](packages/editor/README.md)。
@@ -78,7 +78,7 @@ import '@qirong77/yuque-editor/style.css';
 │ WorkspaceAdapter        load(seed) / commit(batch)       │
 │   IndexedDB（默认）   ←→   HTTP / 文件 / 任意后端         │
 ├──────────────────────────────────────────────────────────┤
-│ @qirong77/yuque-editor                                      │
+│ @qirong7777/yuque-editor                                      │
 │ DocumentEditor · Lake 运行时 · 工具栏 · 大纲 · 块工具      │
 │            props: entry / save / rename / …              │
 └──────────────────────────────────────────────────────────┘
@@ -138,8 +138,8 @@ npx yuque-prepare-lake --out public/lake
 然后：
 
 ```tsx
-import DocumentEditor, { setAssetBase, type EditorHandle } from '@qirong77/yuque-editor';
-import '@qirong77/yuque-editor/style.css';
+import DocumentEditor, { setAssetBase, type EditorHandle } from '@qirong7777/yuque-editor';
+import '@qirong7777/yuque-editor/style.css';
 
 // 运行时放在 /lake/ 下时不需要调用；子路径部署可以显式指定。
 setAssetBase('/lake/');

@@ -23,8 +23,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run build:editor
       - name: Inspect the tarball before publishing
-        run: npm pack --workspace @qirong77/yuque-editor --pack-destination /tmp
+        run: npm pack --workspace @qirong7777/yuque-editor --pack-destination /tmp
       - name: Publish to npm
-        run: npm publish --workspace @qirong77/yuque-editor --access public --provenance
+        run: npm publish --workspace @qirong7777/yuque-editor --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

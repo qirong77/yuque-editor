@@ -4,8 +4,8 @@
     "types": ["vite/client", "node"],
     "baseUrl": ".",
     "paths": {
-      "@qirong77/yuque-editor": ["../editor/src/index.ts"],
-      "@qirong77/yuque-editor/ui": ["../editor/src/ui/index.ts"]
+      "@qirong7777/yuque-editor": ["../editor/src/index.ts"],
+      "@qirong7777/yuque-editor/ui": ["../editor/src/ui/index.ts"]
     }
   },
   "include": ["src", "vite.config.ts"]

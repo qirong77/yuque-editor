@@ -1,12 +1,12 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { TextInput } from '@qirong77/yuque-editor/ui';
+import { TextInput } from '@qirong7777/yuque-editor/ui';
 import { ChevronLeft, ChevronRight, FileCode2 } from 'lucide-react';
-import type { LakeFormat } from '@qirong77/yuque-editor';
+import type { LakeFormat } from '@qirong7777/yuque-editor';
 import type { Entry, useLibrary } from '../library/model';
 import BookIcon from '../library/BookIcon';
-import { YuqueIcon } from '@qirong77/yuque-editor/ui';
-import { Select } from '@qirong77/yuque-editor/ui';
-import { Checkbox, ChoiceGroup } from '@qirong77/yuque-editor/ui';
+import { YuqueIcon } from '@qirong7777/yuque-editor/ui';
+import { Select } from '@qirong7777/yuque-editor/ui';
+import { Checkbox, ChoiceGroup } from '@qirong7777/yuque-editor/ui';
 import './document-panel.css';
 
 type Store = ReturnType<typeof useLibrary>;

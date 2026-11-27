@@ -1,12 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { TextInput } from '@qirong77/yuque-editor/ui';
+import { TextInput } from '@qirong7777/yuque-editor/ui';
 import { ChevronDown, ChevronRight, ChevronLeft, Crosshair, FileUp, List, ListTree } from 'lucide-react';
-import { YuqueIcon } from '@qirong77/yuque-editor/ui';
+import { YuqueIcon } from '@qirong7777/yuque-editor/ui';
 import type { Entry, TreeEntry, useLibrary } from './model';
 import LibrarySearch from './LibrarySearch';
 import { asset } from '../assets';
 import BookIcon from './BookIcon';
-import { Dialog } from '@qirong77/yuque-editor/ui';
+import { Dialog } from '@qirong7777/yuque-editor/ui';
 import BookDialog from './Books';
 import './sidebar.css';
 
