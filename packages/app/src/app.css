@@ -20,6 +20,7 @@ button:focus-visible, [role="button"]:focus-visible { outline: 2px solid #41aa7b
 .breadcrumbs > svg { flex: none; color: #a4aaa6; }
 .breadcrumbs > svg:first-child { color: #6f7973; }
 .breadcrumbs strong { font-weight: 520; color: #3b413d; overflow: hidden; text-overflow: ellipsis; }
+.breadcrumbs > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .top-actions { gap: 14px; flex: none; }
 .save-state, .save-error { gap: 6px; font-size: 12px; color: #858d88; }
 .save-state svg { color: #639d80; stroke-width: 1.6; }

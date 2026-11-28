@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 're
 import { TextInput } from '@qirong7777/yuque-editor/ui';
 import { ChevronLeft, ChevronRight, FileCode2 } from 'lucide-react';
 import type { LakeFormat } from '@qirong7777/yuque-editor';
-import type { Entry, useLibrary } from '../library/model';
+import { descendantsOf, type Entry, type useLibrary } from '../library/model';
 import BookIcon from '../library/BookIcon';
 import { YuqueIcon } from '@qirong7777/yuque-editor/ui';
 import { Select } from '@qirong7777/yuque-editor/ui';
@@ -38,20 +38,22 @@ function dateText(timestamp: number, relative = false) {
   const day = relative && date.toDateString() === new Date().toDateString() ? '今天' : dateFormat.format(date);
   return `${day} ${timeFormat.format(date)}`;
 }
-function folderPath(folders: Map<string, Entry>, id: string | null) {
+function entryPath(entries: Map<string, Entry>, id: string | null) {
   const path = [];
   const seen = new Set<string>();
   while (id && !seen.has(id)) {
-    const folder = folders.get(id);
-    if (!folder) break;
+    const entry = entries.get(id);
+    if (!entry) break;
     seen.add(id);
-    path.push(folder.title);
-    id = folder.parentId;
+    path.push(entry.title);
+    id = entry.parentId;
   }
   return path.reverse();
 }
-function folderIndex(entries: Entry[]) {
-  return new Map(entries.filter(entry => entry.kind === 'folder').map(entry => [entry.id, entry]));
+// Notes nest inside notes, so any entry is a valid destination except the one
+// being moved and its own subtree.
+function entryIndex(entries: Entry[], exclude?: Set<string>) {
+  return new Map(entries.filter(entry => !exclude?.has(entry.id)).map(entry => [entry.id, entry]));
 }
 function GraphIcon() {
   return <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
@@ -129,18 +131,20 @@ function PanelContent({ entry, store, words, beforeAction, onGraph, onExport, on
     setPage(next);
   }
   const transfer = page === 'copy' || page === 'move';
-  const folders = useMemo(() => {
-    if (transfer) return folderIndex(store.entriesForBook(bookId));
-    if (page === 'info') return folderIndex(store.library.entries);
+  const targets = useMemo(() => {
+    if (transfer) {
+      const blocked = bookId === store.book.id ? new Set([entry.id, ...descendantsOf(store.library.entries, entry.id)]) : undefined;
+      return entryIndex(store.entriesForBook(bookId), blocked);
+    }
+    if (page === 'info') return entryIndex(store.library.entries);
     return new Map<string, Entry>();
-  }, [page, transfer, bookId, store.library.entries, store.entriesForBook]);
-  const folderOptions = useMemo(() => {
+  }, [page, transfer, bookId, entry.id, store.library.entries, store.entriesForBook]);
+  const parentOptions = useMemo(() => {
     if (!transfer) return [];
-    const icon = <YuqueIcon name="group" />;
-    return [{ value: '', label: '根目录', icon }, ...Array.from(folders.values(), folder => ({
-      value: folder.id, label: folderPath(folders, folder.id).join(' / '), icon,
+    return [{ value: '', label: '根目录', icon: <YuqueIcon name="group" /> }, ...Array.from(targets.values(), target => ({
+      value: target.id, label: entryPath(targets, target.id).join(' / '), icon: <YuqueIcon name={target.kind === 'folder' ? 'group' : 'document'} />,
     }))];
-  }, [folders, transfer]);
+  }, [targets, transfer]);
   const versions = page === 'history' ? store.versionsFor(entry.id) : [];
   const version = versions.find(item => item.id === versionId);
   const heading = page === 'info' ? '文档信息' : actions.find(action => action.page === page)?.label;
@@ -162,7 +166,7 @@ function PanelContent({ entry, store, words, beforeAction, onGraph, onExport, on
         <div className="dp-actions">{actions.map(({ page: key, label, ...action }) => <button key={key} data-page={key} onClick={() => open(key)}><YuqueIcon name={key} />{label}{'more' in action && '...'}</button>)}</div>
       </> : <>
         <div className="dp-subhead"><button className="dp-back" onClick={back} aria-label="返回操作与信息"><ChevronLeft size={18} /></button><h2>{heading}</h2></div>
-        {page === 'info' && <dl className="dp-details"><dt>文档标题</dt><dd>{entry.title}</dd><dt>目录路径</dt><dd>{[store.book.title, ...folderPath(folders, entry.parentId)].join(' / ')}</dd><dt>字数</dt><dd>{words.toLocaleString('zh-CN')} 字</dd>{entry.createdAt != null && <><dt>创建时间</dt><dd>{dateText(entry.createdAt)}</dd></>}<dt>更新时间</dt><dd>{dateText(entry.updatedAt)}</dd></dl>}
+        {page === 'info' && <dl className="dp-details"><dt>文档标题</dt><dd>{entry.title}</dd><dt>目录路径</dt><dd>{[store.book.title, ...entryPath(targets, entry.parentId)].join(' / ')}</dd><dt>字数</dt><dd>{words.toLocaleString('zh-CN')} 字</dd>{entry.createdAt != null && <><dt>创建时间</dt><dd>{dateText(entry.createdAt)}</dd></>}<dt>更新时间</dt><dd>{dateText(entry.updatedAt)}</dd></dl>}
         {(page === 'settings' || page === 'template') && <form noValidate className="dp-form" onSubmit={event => {
           event.preventDefault();
           if (!name.trim()) return;
@@ -194,10 +198,10 @@ function PanelContent({ entry, store, words, beforeAction, onGraph, onExport, on
           });
         }}><Select label="目标知识库" value={bookId} options={store.books.map(book => ({ value: book.id, label: book.title, icon: <BookIcon icon={book.icon} size={16} /> }))}
             onChange={id => { setBookId(id); setFolderId(''); }} />
-          <Select label="目标分组" value={folderId} options={folderOptions} onChange={setFolderId} />
+          <Select label="目标位置" value={folderId} options={parentOptions} onChange={setFolderId} />
           <button className="dp-primary" disabled={busy || (page === 'move' && bookId === store.book.id && (folderId || null) === entry.parentId)}>{heading}到此处</button>
         </form>}
-        {page === 'delete' && <div className="dp-form"><p className="dp-question">确定删除《{entry.title}》？</p><div className="dp-confirm"><button className="dp-secondary" onClick={back}>取消</button><button className="dp-danger" disabled={busy} onClick={() => void run(() => { store.remove(entry.id); onNotice('文档已删除'); back(); })}>确认删除</button></div></div>}
+        {page === 'delete' && <div className="dp-form"><p className="dp-question">确定删除《{entry.title}》{descendantsOf(store.library.entries, entry.id).size ? '？其中的子项也会一起删除' : '？'}</p><div className="dp-confirm"><button className="dp-secondary" onClick={back}>取消</button><button className="dp-danger" disabled={busy} onClick={() => void run(() => { store.remove(entry.id); onNotice('文档已删除'); back(); })}>确认删除</button></div></div>}
       </>}
     </div>
   </>;

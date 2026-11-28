@@ -28,7 +28,7 @@ const overview = `
 
 export const seed: Library = {
   activeId: 'brand', collapsed: ['components', 'archive'], entries: [
-    entry('guide', null, '使用指南', '<h2>开始编辑</h2><p>在目录中选择文档，点击标题或正文即可修改。输入斜杠 / 可以插入表格、图片、代码块和公式。</p><h2>整理知识库</h2><p>点击目录旁的加号新建文档或文件夹。拖动条目可调整顺序，拖到文件夹中即可归档。</p><h2>保存与导出</h2><p>修改会自动保存到此浏览器。通过右上角的更多菜单可以导出 Markdown 或保留卡片格式的 Lake 文件。</p>'),
+    entry('guide', null, '使用指南', '<h2>开始编辑</h2><p>在目录中选择文档，点击标题或正文即可修改。输入斜杠 / 可以插入表格、图片、代码块和公式。</p><h2>整理知识库</h2><p>点击目录旁的加号新建文档或分组。拖动条目可调整顺序；拖到分组或文档的中间，就能把它变成对方的子项，标题前的箭头用来展开或收起子项。</p><h2>保存与导出</h2><p>修改会自动保存到此浏览器。通过右上角的更多菜单可以导出 Markdown 或保留卡片格式的 Lake 文件。</p>'),
     entry('foundations', null, '基础规范'),
     { ...entry('brand', 'foundations', '品牌设计指南', overview), relatedIds: ['color', 'typography', 'spacing'] },
     entry('color', 'foundations', '色彩系统', '<h2>品牌色</h2><p>鼠尾草绿承载品牌识别，主要操作统一使用深绿色。</p><h2>功能色</h2><p>成功、警告和错误分别使用绿色、琥珀色和红色。搭配文字与图标说明状态。</p><h2>中性色</h2><p>把高对比度留给正文和操作，用浅灰色区分边界与次要信息。</p>'),

@@ -31,7 +31,7 @@ export default function KnowledgeNetwork({ store, onClose, onOpen }: Props) {
           {!candidates.length && <p>{search ? '没有找到匹配的文档' : '当前知识库还没有其他文档'}</p>}
         </div>
       </> : <>
-        <div className="network-tools"><span className="network-path"><BookIcon icon={store.book.icon} size={16} />{store.book.title}{parent && <><ChevronRight size={12} /><YuqueIcon name="group" size={14} />{parent.title}</>}</span>
+        <div className="network-tools"><span className="network-path"><BookIcon icon={store.book.icon} size={16} />{store.book.title}{parent && <><ChevronRight size={12} /><YuqueIcon name={parent.kind === 'folder' ? 'group' : 'document'} size={14} />{parent.title}</>}</span>
           <button onClick={() => { setSearch(''); setPicking(true); }}><YuqueIcon name="plus" size={15} />关联文档</button></div>
         <div className="network-canvas"><div className="network-graph">
           <div className="network-current"><YuqueIcon name="document" size={20} /><span>{doc.title}</span></div>

@@ -12,7 +12,50 @@ export type TreeEntry = Pick<Entry, 'id' | 'parentId' | 'kind' | 'title'>;
 type Change = Entry | { id: string; deleted: true };
 const treeOf = (library: Library): TreeEntry[] => library.entries.map(({ id, parentId, kind, title }) => ({ id, parentId, kind, title }));
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `entry-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-const validParent = (library: Library, id: string | null) => id === null || library.entries.some(entry => entry.id === id && entry.kind === 'folder');
+
+// Both groups and documents can hold sub-entries: a note may nest its own notes
+// without being promoted to a group first.
+const validParent = (library: Library, id: string | null) => id === null || library.entries.some(entry => entry.id === id);
+
+/** Whether `id` sits somewhere below `parentId`, walking parent links upward. */
+export function isInside(entries: readonly TreeEntry[], id: string, parentId: string | null) {
+  const seen = new Set<string>();
+  let current = parentId;
+  while (current) {
+    if (current === id || seen.has(current)) return true;
+    seen.add(current);
+    current = entries.find(entry => entry.id === current)?.parentId ?? null;
+  }
+  return false;
+}
+
+/** Every entry below `id`, `id` itself excluded. */
+export function descendantsOf(entries: readonly TreeEntry[], id: string) {
+  const found = new Set([id]);
+  let size = 0;
+  while (size !== found.size) {
+    size = found.size;
+    for (const entry of entries) if (entry.parentId && found.has(entry.parentId)) found.add(entry.id);
+  }
+  found.delete(id);
+  return found;
+}
+
+/** Ancestors of `id`, outermost first. */
+export function ancestorsOf(entries: readonly TreeEntry[], id: string | null) {
+  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const path: TreeEntry[] = [];
+  const seen = new Set<string>();
+  let parent = id ? byId.get(id)?.parentId ?? null : null;
+  while (parent && !seen.has(parent)) {
+    seen.add(parent);
+    const entry = byId.get(parent);
+    if (!entry) break;
+    path.push(entry);
+    parent = entry.parentId;
+  }
+  return path.reverse();
+}
 
 // Describe just this action's changes as data, so an adapter can replay them
 // against the stored view without this tab having to resend the whole order.
@@ -176,30 +219,25 @@ export function useLibrary(initial: Library, adapter: WorkspaceAdapter, onEntryR
   const reveal = useCallback((id: string) => {
     const current = state.current;
     if (!current.collapsed.length) return;
-    const byId = new Map(current.entries.map(entry => [entry.id, entry]));
-    const ancestors = new Set<string>();
-    let parent = byId.get(id)?.parentId;
-    while (parent && !ancestors.has(parent)) {
-      ancestors.add(parent);
-      parent = byId.get(parent)?.parentId;
-    }
-    const collapsed = current.collapsed.filter(folder => !ancestors.has(folder));
+    const ancestors = new Set(ancestorsOf(current.entries, id).map(entry => entry.id));
+    const collapsed = current.collapsed.filter(entry => !ancestors.has(entry));
     if (collapsed.length !== current.collapsed.length) commit({ ...current, collapsed });
   }, [commit]);
   const setAllCollapsed = useCallback((collapse: boolean) => {
     const current = state.current;
-    const collapsed = collapse ? current.entries.filter(entry => entry.kind === 'folder').map(entry => entry.id) : [];
+    const parents = new Set(current.entries.map(entry => entry.parentId));
+    const collapsed = collapse ? current.entries.filter(entry => parents.has(entry.id)).map(entry => entry.id) : [];
     if (collapsed.length || current.collapsed.length) commit({ ...current, collapsed });
   }, [commit]);
-  const toggleFolder = useCallback((id: string) => {
+  const toggleCollapsed = useCallback((id: string) => {
     const current = state.current;
-    if (!current.entries.some(entry => entry.id === id && entry.kind === 'folder')) return;
+    if (!current.entries.some(entry => entry.id === id)) return;
     commit({ ...current, collapsed: current.collapsed.includes(id) ? current.collapsed.filter(item => item !== id) : [...current.collapsed, id] });
   }, [commit]);
   const create = useCallback((kind: Entry['kind'], parentId: string | null, title?: string) => {
     if (!ready.current) return null;
     const current = state.current;
-    if (parentId !== null && !current.entries.some(entry => entry.id === parentId && entry.kind === 'folder')) return null;
+    if (!validParent(current, parentId)) return null;
     const entry: Entry = { id: newId(), parentId, kind, title: title?.trim() || (kind === 'doc' ? '未命名文档' : '未命名分组'), content: '', format: 'html', createdAt: Date.now(), updatedAt: Date.now() };
     commit({ ...current, entries: [...current.entries, entry], activeId: kind === 'doc' ? entry.id : current.activeId, collapsed: current.collapsed.filter(id => id !== parentId) }, [entry], true, true);
     return entry.id;
@@ -207,9 +245,8 @@ export function useLibrary(initial: Library, adapter: WorkspaceAdapter, onEntryR
   const remove = useCallback((id: string) => {
     const current = state.current;
     if (!current.entries.some(entry => entry.id === id)) return;
-    const removed = new Set([id]);
-    let size = 0;
-    while (size !== removed.size) { size = removed.size; current.entries.forEach(entry => { if (entry.parentId && removed.has(entry.parentId)) removed.add(entry.id); }); }
+    const removed = descendantsOf(current.entries, id);
+    removed.add(id);
     const entries = current.entries.filter(entry => !removed.has(entry.id));
     const activeId = current.activeId && removed.has(current.activeId) ? entries.find(entry => entry.kind === 'doc')?.id ?? null : current.activeId;
     commit({ entries, activeId, collapsed: current.collapsed.filter(item => !removed.has(item)) }, [...removed].map(item => ({ id: item, deleted: true as const })), true, true);
@@ -218,14 +255,7 @@ export function useLibrary(initial: Library, adapter: WorkspaceAdapter, onEntryR
     const current = state.current;
     const entry = current.entries.find(item => item.id === id);
     if (!entry || id === parentId || id === beforeId) return;
-    if (parentId !== null && !current.entries.some(item => item.id === parentId && item.kind === 'folder')) return;
-    let ancestor = parentId;
-    const seen = new Set<string>();
-    while (ancestor) {
-      if (ancestor === id || seen.has(ancestor)) return;
-      seen.add(ancestor);
-      ancestor = current.entries.find(item => item.id === ancestor)?.parentId ?? null;
-    }
+    if (!validParent(current, parentId) || isInside(current.entries, id, parentId)) return;
     if (beforeId && !current.entries.some(item => item.id === beforeId && item.parentId === parentId)) return;
     const changed = { ...entry, parentId, updatedAt: Date.now() };
     const entries = current.entries.filter(item => item.id !== id);
@@ -341,23 +371,39 @@ export function useLibrary(initial: Library, adapter: WorkspaceAdapter, onEntryR
     const target = workspace.libraries.get(bookId);
     const entry = documentById(id);
     if (!ready.current || !entry || !target || !validParent(target, parentId)) return null;
+    // Moving a note below itself would detach the whole subtree from the tree.
+    if (mode === 'move' && isInside(source.entries, id, parentId)) return null;
     const now = Date.now();
     const copy = mode === 'copy';
-    const moved = { ...entry, parentId, updatedAt: now, ...(copy ? { id: newId(), title: `${entry.title} 副本`, createdAt: now } : {}) };
+    // Sub-notes travel with their note; leaving them behind would point at a
+    // parent that no longer exists in their library.
+    const below = descendantsOf(source.entries, id);
+    const subtree = source.entries.filter(item => item.id === id || below.has(item.id));
+    const ids = new Map(copy ? subtree.map(item => [item.id, newId()]) : subtree.map(item => [item.id, item.id]));
+    const rootId = ids.get(id)!;
+    const moved = subtree.map(item => item.id === id
+      ? { ...item, id: rootId, parentId, updatedAt: now, ...(copy ? { title: `${item.title} 副本`, createdAt: now } : {}) }
+      : { ...item, id: ids.get(item.id)!, parentId: ids.get(item.parentId ?? '') ?? item.parentId });
     let entries = target.entries;
     if (!copy) {
-      const remaining = source.entries.filter(item => item.id !== id);
+      const movedIds = new Set(moved.map(item => item.id));
+      const remaining = source.entries.filter(item => !movedIds.has(item.id));
       if (workspace.current === bookId) entries = remaining;
       else {
-        const activeId = source.activeId === id ? remaining.find(item => item.kind === 'doc')?.id ?? null : source.activeId;
-        updateView(workspace.current, { ...source, entries: remaining, activeId }, [id]);
+        const activeId = source.activeId && movedIds.has(source.activeId) ? remaining.find(item => item.kind === 'doc')?.id ?? null : source.activeId;
+        updateView(workspace.current, { ...source, entries: remaining, activeId }, [...movedIds]);
       }
     }
-    const next = { ...target, activeId: moved.id, entries: [...entries, moved], collapsed: target.collapsed.filter(folder => folder !== parentId) };
-    updateView(bookId, next, [moved.id]);
-    batch().entry(moved.id, copy ? { insert: true, patch: { ...moved, bookId } } : { patch: { bookId, parentId, updatedAt: now } });
+    const next = { ...target, activeId: rootId, entries: [...entries, ...moved], collapsed: target.collapsed.filter(folder => folder !== parentId) };
+    updateView(bookId, next, moved.map(item => item.id));
+    for (const item of moved) {
+      const root = item.id === rootId;
+      batch().entry(item.id, copy
+        ? { insert: true, patch: { ...item, bookId } }
+        : { patch: { bookId, ...(root ? { parentId, updatedAt: now } : {}) } });
+    }
     switchTo(bookId);
-    return moved.id;
+    return rootId;
   }, [documentById, updateView, batch, switchTo]);
 
   const saveTemplate = useCallback((id: string, title: string) => {
@@ -393,5 +439,5 @@ export function useLibrary(initial: Library, adapter: WorkspaceAdapter, onEntryR
   }, [requestSearch]);
 
   const workspace = data.current;
-  return { library, treeEntries, book: workspace.books.find(item => item.id === workspace.current)!, books: workspace.books, entriesForBook, createBook, updateBook, selectBook, removeBook, transferDocument, setDocumentSettings, setRelatedIds, templates: workspace.templates, saveTemplate, createFromTemplate, versionsFor, checkpoint, restoreVersion, searchRequest, requestSearch, acknowledgeSearch, active: library.entries.find(entry => entry.id === library.activeId && entry.kind === 'doc') ?? null, select, reveal, setAllCollapsed, toggleFolder, create, rename, remove, move, saveDocument, settleSave, saveStatus, loading, isReady, error, retrySave };
+  return { library, treeEntries, book: workspace.books.find(item => item.id === workspace.current)!, books: workspace.books, entriesForBook, createBook, updateBook, selectBook, removeBook, transferDocument, setDocumentSettings, setRelatedIds, templates: workspace.templates, saveTemplate, createFromTemplate, versionsFor, checkpoint, restoreVersion, searchRequest, requestSearch, acknowledgeSearch, active: library.entries.find(entry => entry.id === library.activeId && entry.kind === 'doc') ?? null, select, reveal, setAllCollapsed, toggleCollapsed, create, rename, remove, move, saveDocument, settleSave, saveStatus, loading, isReady, error, retrySave };
 }

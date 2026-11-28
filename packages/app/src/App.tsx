@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, ChevronRight, CircleCheck, Eye, FileCode2, FileUp, HardDrive, ListTree, PanelLeftOpen, PanelRight, Sparkles } from 'lucide-react';
 import { YuqueIcon } from '@qirong7777/yuque-editor/ui';
-import { useLibrary, type Book, type Entry, type TreeEntry } from './library/model';
+import { ancestorsOf, useLibrary, type Book, type Entry, type TreeEntry } from './library/model';
 import { createIndexedDBAdapter } from './library/storage';
 import Sidebar from './library/Sidebar';
 import BookIcon from './library/BookIcon';
@@ -60,13 +60,13 @@ async function readImport(file: File): Promise<{ content: string; format: Entry[
 }
 
 function BookHome({ book, entries, onOpen, onCreate }: { book: Book; entries: TreeEntry[]; onOpen: (id: string) => void; onCreate: () => void }) {
-  const folders = new Map(entries.filter(e => e.kind === 'folder').map(e => [e.id, e.title]));
+  const paths = new Map(entries.filter(entry => entry.parentId).map(entry => [entry.id, ancestorsOf(entries, entry.id).map(parent => parent.title).join(' / ')]));
   const documents = entries.filter(e => e.kind === 'doc');
   return <section className="book-home" aria-label="知识库首页">
     <div className="book-home-heading"><h1><BookIcon icon={book.icon} size={26} />{book.title}</h1><button className="mode-button" onClick={onCreate}><YuqueIcon name="plus" size={15} />新建文档</button></div>
     <h2>全部文档<span>{documents.length}</span></h2>
     <ul>{documents.map(document => <li key={document.id}><button onClick={() => onOpen(document.id)}>
-      <YuqueIcon name="document" size={24} /><span>{document.title}</span>{document.parentId && <small>{folders.get(document.parentId)}</small>}
+      <YuqueIcon name="document" size={24} /><span>{document.title}</span>{document.parentId && <small>{paths.get(document.id)}</small>}
     </button></li>)}</ul>
     {!documents.length && <p>知识库中还没有文档</p>}
   </section>;
@@ -205,7 +205,7 @@ export default function App() {
     setHome(true); setMore(false); setDrawer(null); setInline(null);
     if (window.innerWidth < 700) setDirectory(false);
   };
-  const parent = active?.parentId ? store.treeEntries.find(e => e.id === active.parentId) : null;
+  const trail = active ? ancestorsOf(store.treeEntries, active.id) : [];
   const visibleDrawer = !home && active ? drawer : null;
   const inlineOrigin = !home && !reading && inline?.context.docId === active?.id ? inline : null;
   const saved = store.saveStatus === 'saved' && !writingAsset;
@@ -218,7 +218,7 @@ export default function App() {
     <header className="top-bar">
       <div className="top-leading">
         {!directory && <button className="icon-action show-directory" aria-label="展开目录" data-tooltip="展开目录" onClick={() => setDirectory(true)}><PanelLeftOpen size={17} /></button>}
-        <div className="breadcrumbs" aria-label="文档路径"><BookIcon icon={store.book.icon} size={15} /><button onClick={openHome}>{store.book.title}</button>{!home && parent && <><ChevronRight size={13} /><span>{parent.title}</span></>} {!home && active && <><ChevronRight size={13} /><strong>{active.title}</strong></>}</div>
+        <div className="breadcrumbs" aria-label="文档路径"><BookIcon icon={store.book.icon} size={15} /><button onClick={openHome}>{store.book.title}</button>{!home && trail.map(entry => <Fragment key={entry.id}><ChevronRight size={13} /><span title={entry.title}>{entry.title}</span></Fragment>)}{!home && active && <><ChevronRight size={13} /><strong>{active.title}</strong></>}</div>
       </div>
       <div className="top-actions">
         {store.saveStatus === 'error' ? <button className="save-error" data-tooltip={store.error ?? ''} onClick={store.isReady ? store.retrySave : () => location.reload()}><AlertCircle size={15} />{store.isReady ? '保存失败，重试' : '重新打开'}</button> : <span className="save-state" role="status" aria-label={savedLabel}>{saved ? <CircleCheck size={15} /> : <span className="saving-dot" />}{savedLabel}</span>}
