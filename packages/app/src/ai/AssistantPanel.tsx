@@ -9,7 +9,7 @@ import { completionUrl, requestReply, type ApiConfig, type ChatMessage } from '.
 import { loadTurns, readConfig, saveConfig, saveTurns, type Turn } from './storage';
 import './assistant.css';
 
-const appliedLabels = { replace: '已替换选区', append: '已追加到文末', after: '已在选区后插入' };
+const appliedLabels: Record<WriteTarget, string> = { replace: '已替换选区', append: '已追加到文末', after: '已在选区后插入', cursor: '已插入光标处', start: '已插入文首', document: '已替换全文' };
 type Props = {
   inline?: InlineOrigin | null; onCloseInline(): void; onShowSide(): void;
   docId: string; title: string; hasSelection: boolean;

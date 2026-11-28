@@ -108,7 +108,31 @@ export function Page() {
 | `commit()` | 立即提交当前未保存的修改 |
 | `toggleOutline()` | 切换大纲 |
 | `getContext(scope)` | 取选区/文档的写作上下文，交给 AI 用 |
-| `applyReply(text, target, context)` | 把 AI 结果写回 `replace` / `append` / `after` |
+| `snapshot()` | 读当前文档：标题、Markdown 正文、字数、大纲、选区与光标 |
+| `applyReply(text, target, context, options?)` | 把 AI 结果写回文档，见下表 |
+
+`snapshot()` 返回 `EditorSnapshot`，适合交给 AI 做「当前文档」上下文：`text` 是 Markdown
+（标题、列表、代码围栏和表格都在），`outline` 是标题大纲，`selection` / `caret` 是可直接
+传回 `applyReply` 的定位书签。
+
+`applyReply` 的落点：
+
+| `target` | 写入位置 | 需要的上下文 |
+| --- | --- | --- |
+| `replace` | 替换发送时的选区 | `context.bookmark` |
+| `after` | 在选区之后插入 | `context.bookmark` |
+| `cursor` | 插入到文档里最后一次光标位置 | `context.bookmark` 传 `snapshot().caret` |
+| `append` | 作为新块追加到文末 | 无 |
+| `start` | 作为新块插入到文首 | 无 |
+| `document` | 替换整篇正文 | 无 |
+
+`options.markdown` 为 `true` 时，文本按 Markdown 渲染成真正的 Lake 块（标题、列表、代码卡片、
+表格），而不是一行行纯文本。写回是一次 Lake paste，因此可以撤销。
+
+```tsx
+const snapshot = ref.current?.snapshot();
+await ref.current?.applyReply('## 结论\n\n- 第一点', 'append', context, { markdown: true });
+```
 
 ## 导出
 

@@ -5,6 +5,20 @@ import type { Lake, LakeRange } from './lake';
 type SavedPoint = { id: string; path: number[]; offset: number };
 type Bookmark = { start: SavedPoint; end: SavedPoint; updatedAt: number };
 
+function pointOf({ node, offset }: LakeRange['start']): SavedPoint {
+  return { id: node.id, path: node.getPath(), offset };
+}
+
+/**
+ * Serialise a DOM range into a bookmark that survives re-renders. Collapsed
+ * ranges (caret positions) are valid too, which is what `cursor` writes use.
+ */
+export function bookmarkRange(editor: Lake, range: Range, doc: EditorDocument): string | undefined {
+  const model = editor.engine.transformDOMRange(range);
+  if (!model) return undefined;
+  return JSON.stringify({ start: pointOf(model.start), end: pointOf(model.end), updatedAt: doc.updatedAt });
+}
+
 function readSelection(range: Range) {
   const content = range.cloneContents();
   const containsCard = !!content.querySelector('ne-card,ne-table-hole');
@@ -18,8 +32,7 @@ export function quoteSelection(editor: Lake, range: Range, doc: EditorDocument):
   const { text, containsCard } = readSelection(range);
   if (!text.trim()) return null;
   const model = editor.engine.transformDOMRange(range);
-  const point = ({ node, offset }: LakeRange['start']): SavedPoint => ({ id: node.id, path: node.getPath(), offset });
-  const bookmark = model && !containsCard ? JSON.stringify({ start: point(model.start), end: point(model.end), updatedAt: doc.updatedAt }) : undefined;
+  const bookmark = model && !containsCard ? JSON.stringify({ start: pointOf(model.start), end: pointOf(model.end), updatedAt: doc.updatedAt }) : undefined;
   return { scope: 'selection', docId: doc.id, title: doc.title, text, bookmark };
 }
 
@@ -44,25 +57,54 @@ function originalRange(editor: Lake, context: WritingContext, updatedAt: number)
   } catch { return null; }
 }
 
-export function insertReply(editor: Lake, body: HTMLElement, text: string, target: WriteTarget, context: WritingContext, updatedAt: number) {
-  if (!text.trim()) throw new Error('回复中没有可以写入的文字');
+/** A collapsed position at the very start / end of the editable body. */
+function bodyEdge(editor: Lake, body: HTMLElement, at: 'start' | 'end'): LakeRange | null {
+  const range = document.createRange();
+  range.setStart(body, at === 'start' ? 0 : body.childNodes.length);
+  range.collapse(true);
+  return editor.engine.transformDOMRange(range);
+}
+
+/** Everything inside the body, for whole-document replacement. */
+function bodyContents(editor: Lake, body: HTMLElement): LakeRange | null {
+  const range = document.createRange();
+  range.selectNodeContents(body);
+  return editor.engine.transformDOMRange(range);
+}
+
+export function insertReply(editor: Lake, body: HTMLElement, text: string, target: WriteTarget, context: WritingContext, updatedAt: number, html?: string) {
+  if (!html && !text.trim()) throw new Error('回复中没有可以写入的文字');
   let range: LakeRange | null;
-  if (target !== 'append') {
-    range = originalRange(editor, context, updatedAt);
-    if (!range) throw new Error('原选区已变化，请重新选择文字并生成改写');
-    if (target === 'after') range = { start: range.end, end: range.end };
-  } else {
-    const end = document.createRange();
-    end.selectNodeContents(body);
-    end.collapse(false);
-    range = editor.engine.transformDOMRange(end);
+  if (target === 'document') {
+    range = bodyContents(editor, body);
+    if (!range) throw new Error('无法定位文档正文，请重新打开文档后再试');
+  } else if (target === 'start') {
+    range = bodyEdge(editor, body, 'start');
+    if (!range) throw new Error('无法定位文首，请重新打开文档后再试');
+  } else if (target === 'append') {
+    range = bodyEdge(editor, body, 'end');
     if (!range) throw new Error('无法定位文末，请重新打开文档后再试');
-    const last = body.lastElementChild;
-    if (last && (!last.matches('ne-p') || last.textContent?.trim() || last.querySelector('ne-card'))) text = `\n${text}`;
+  } else {
+    range = originalRange(editor, context, updatedAt);
+    if (!range) throw new Error(target === 'cursor' ? '光标位置已失效，请回到正文点一下再写入' : '原选区已变化，请重新选择文字并生成改写');
+    if (target === 'after' || target === 'cursor') range = { start: range.end, end: range.end };
   }
   // A single Lake paste is undoable and inherits marks at the replacement point.
   body.focus({ preventScroll: true });
   const selected = editor.kernel.execCommand('selection', { ranges: [range], anchor: 'start', focus: 'end' });
-  const payload = { types: ['text/plain'], getData: (type: string) => type === 'text/plain' ? text : '' };
-  if (!selected || !editor.kernel.execCommand('paste', payload, false, true)) throw new Error('编辑器未能写入这段文字');
+  const payload = {
+    types: html ? ['text/html', 'text/plain'] : ['text/plain'],
+    getData: (type: string) => type === 'text/html' ? (html ?? '') : type === 'text/plain' ? text : '',
+  };
+  if (!selected) throw new Error('编辑器未能选中写入位置');
+  // Lake's outline plugin can assert while the body is swapped wholesale even
+  // though the paste already landed. Judge by the document, not by the throw.
+  const before = editor.getDocument('text/lake');
+  try {
+    if (editor.kernel.execCommand('paste', payload, false, true)) return;
+  } catch (error) {
+    if (editor.getDocument('text/lake') === before) throw error;
+    return;
+  }
+  if (editor.getDocument('text/lake') === before) throw new Error('编辑器未能写入这段文字');
 }

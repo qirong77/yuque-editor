@@ -164,3 +164,26 @@ export function lakeOptions(toolbar: HTMLElement, scrollNode: HTMLElement, outli
     link: { protectURL: false, protocols: ['http:', 'https:', 'mailto:', 'tel:'] },
   };
 }
+
+/**
+ * Render Markdown with Lake itself (the same parser the editor trusts on
+ * import) and return the inner HTML. Hosts can paste that HTML to get real
+ * Lake blocks — headings, lists, code cards, tables — instead of plain text.
+ */
+export async function renderMarkdown(markdown: string): Promise<string> {
+  if (!markdown.trim()) return '<p><br></p>';
+  const runtime = await loadLake();
+  const container = document.createElement('div');
+  container.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;';
+  document.body.appendChild(container);
+  const viewer = runtime.createOpenViewer(container, lakeOptions(document.createElement('div'), container));
+  try {
+    viewer.setDocument('text/markdown', markdown);
+    const html = viewer.getDocument('text/html');
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    return parsed.querySelector('.lake-content')?.innerHTML ?? html;
+  } finally {
+    viewer.destroy();
+    container.remove();
+  }
+}
